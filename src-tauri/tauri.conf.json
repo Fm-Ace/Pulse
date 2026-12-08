@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PULSE",
+  "version": "0.1.0",
+  "identifier": "app.pulse.monitor",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      { "label": "main", "title": "PULSE — System Monitor", "width": 1320, "height": 880, "minWidth": 760, "minHeight": 530, "theme": "Dark", "backgroundColor": "#0f0f13" }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'",
+      "capabilities": []
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico", "icons/128x128.png"],
+    "resources": {
+      "../LICENSE": "licenses/PULSE.txt",
+      "../node_modules/@fontsource-variable/inter/LICENSE": "licenses/Inter.txt",
+      "../node_modules/@fontsource-variable/jetbrains-mono/LICENSE": "licenses/JetBrains-Mono.txt",
+      "../node_modules/react/LICENSE": "licenses/React.txt",
+      "../node_modules/react-dom/LICENSE": "licenses/React-DOM.txt",
+      "../node_modules/lucide-react/LICENSE": "licenses/Lucide.txt",
+      "../node_modules/@tauri-apps/api/LICENSE-MIT": "licenses/Tauri-JS.txt"
+    },
+    "shortDescription": "Live system monitor for Windows",
+    "category": "Utility",
+    "windows": {
+      "nsis": { "installMode": "currentUser" }
+    }
+  }
+}

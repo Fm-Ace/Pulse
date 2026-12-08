@@ -1,0 +1,7 @@
+/node_modules/
+/dist/
+/target/
+/.xwin-cache/
+/src-tauri/.xwin-cache/
+*.tsbuildinfo
+/src-tauri/gen/
