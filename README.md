@@ -1,10 +1,8 @@
-<!-- coderabbit-ai-generated:v1 -->
-
 # PULSE
 
 PULSE is a lightweight Windows system monitor built with Rust, React, TypeScript, and Tauri 2. It brings live readings, recent history, and a searchable process list into a single graphite workspace.
 
-> PULSE started as a curious experiment to see what Rust could do, simply for fun.
+> PULSE is a curious vibe-coded experiment to see what Rust could do, simply for fun.
 
 ## Run on Windows
 
