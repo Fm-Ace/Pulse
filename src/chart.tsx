@@ -1,4 +1,4 @@
-import { useId, useState, type PointerEvent } from 'react';
+import { useState, type PointerEvent } from 'react';
 import { Activity } from 'lucide-react';
 import { period, type History, type HistoryPoint } from './metrics';
 
@@ -29,7 +29,6 @@ export function Chart({ history, series, seconds, ceiling = 100, format, empty }
   history: History; series: Series[]; seconds: number; ceiling?: number;
   format: (value: number) => string; empty?: string;
 }) {
-  const id = useId();
   const [hover, setHover] = useState<number | null>(null);
   const end = history.at(-1)?.time ?? 0;
   const span = seconds * 1000;
@@ -50,14 +49,10 @@ export function Chart({ history, series, seconds, ceiling = 100, format, empty }
     <div className="plot" onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
       <div className="plot-lines" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <i key={i} />)}</div>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={`${series.map((s) => s.label).join(' and ')} history over ${period(seconds)}`}>
-        <defs>{series.map((s, i) => <linearGradient key={s.label} id={`${id}-${i}`} x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
-          <stop stopColor={s.color} stopOpacity=".21" /><stop offset="1" stopColor={s.color} stopOpacity=".01" />
-        </linearGradient>)}</defs>
         {groups.map((set, i) => set.map((group) => {
           const first = group[0], last = group[group.length - 1];
           const path = group.map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
           return <g key={`${i}-${first.time}`}>
-            {group.length > 1 && <path d={`${path} L${last.x},${HEIGHT} L${first.x},${HEIGHT} Z`} fill={`url(#${id}-${i})`} />}
             <path d={path} fill="none" stroke={series[i].color} strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
             {(group.length === 1 || last.time === end) && <circle cx={last.x} cy={last.y} r="2.7" fill={series[i].color} />}
           </g>;

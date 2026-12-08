@@ -4,11 +4,13 @@ use std::{
 };
 
 use serde::Serialize;
-use sysinfo::{
-    DiskRefreshKind, Disks, MemoryRefreshKind, Networks, ProcessRefreshKind, ProcessesToUpdate,
-    System,
-};
+use std::sync::Arc;
+mod processes;
+use processes::ProcessCache;
+use sysinfo::{DiskRefreshKind, Disks, MemoryRefreshKind, Networks, System};
 
+#[cfg(any(windows, test))]
+mod registration;
 #[cfg(windows)]
 mod windows_counters;
 
@@ -22,7 +24,7 @@ pub struct Snapshot {
     gpus: Vec<Gpu>,
     volumes: Vec<Volume>,
     networks: Vec<Network>,
-    processes: Vec<Process>,
+    processes: Arc<Vec<Process>>,
 }
 
 #[derive(Serialize)]
@@ -103,7 +105,7 @@ pub struct Monitor {
     last_sample: Option<Instant>,
     last_storage_refresh: Option<Instant>,
     last_network: HashMap<String, (u64, u64)>,
-    process_starts: HashMap<usize, u64>,
+    process_cache: ProcessCache,
     machine: Option<Machine>,
     #[cfg(windows)]
     windows: Option<windows_counters::Counters>,
@@ -135,12 +137,6 @@ impl Monitor {
         self.system.refresh_cpu_usage();
         self.system
             .refresh_memory_specifics(MemoryRefreshKind::everything());
-        self.system.refresh_processes_specifics(
-            ProcessesToUpdate::All,
-            true,
-            ProcessRefreshKind::nothing().with_cpu().with_memory(),
-        );
-
         let cpus = self.system.cpus();
         let machine = self.machine.get_or_insert_with(|| Machine {
             os: System::long_os_version(),
@@ -222,29 +218,7 @@ impl Monitor {
         networks.sort_unstable_by(|a, b| a.name.cmp(&b.name));
 
         let logical_cores = cpus.len();
-        let mut next_starts = HashMap::new();
-        let processes = self
-            .system
-            .processes()
-            .values()
-            .map(|process| {
-                let pid = process.pid().as_u32() as usize;
-                let started_at = process.start_time();
-                next_starts.insert(pid, started_at);
-                Process {
-                    pid,
-                    started_at,
-                    name: process.name().to_string_lossy().into_owned(),
-                    cpu: (cpu_ready
-                        && logical_cores > 0
-                        && self.process_starts.get(&pid) == Some(&started_at))
-                    .then(|| percent(process.cpu_usage() / logical_cores as f32))
-                    .flatten(),
-                    memory: process.memory(),
-                }
-            })
-            .collect();
-        self.process_starts = next_starts;
+        let processes = self.process_cache.read(now, logical_cores);
 
         Some(Snapshot {
             timestamp: SystemTime::now()

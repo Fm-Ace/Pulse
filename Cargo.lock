@@ -2361,7 +2361,7 @@ dependencies = [
 
 [[package]]
 name = "pulse"
-version = "0.1.0"
+version = "2.0.0"
 dependencies = [
  "pulse-monitor",
  "tauri",
@@ -2370,7 +2370,7 @@ dependencies = [
 
 [[package]]
 name = "pulse-monitor"
-version = "0.1.0"
+version = "2.0.0"
 dependencies = [
  "serde",
  "serde_json",

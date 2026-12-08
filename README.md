@@ -4,11 +4,23 @@ PULSE is a lightweight Windows system monitor built with Rust, React, TypeScript
 
 > PULSE is a curious vibe-coded experiment to see what Rust could do, simply for fun.
 
-## Run on Windows
+<!-- coderabbit-ai-generated:v1 -->
 
-Download the x64 NSIS installer from the **Windows build** workflow artifacts, then open PULSE from the Start menu. PULSE targets Windows 10 and 11 with the Microsoft Edge WebView2 runtime. The installer runs for the current user and uses the WebView2 bootstrapper if the runtime is missing. Development and CI builds are unsigned.
+<!-- coderabbit-ai-generated-section:v1:21d1069ee5af2cecbf18e4549717d10b78a2d38e39f530d14541a4cd5da31d34 -->
 
-### Develop or build locally
+## Install PULSE on Windows
+
+Open [GitHub Releases](https://github.com/Fm-Ace/Pulse/releases/latest), download the Windows x64 file ending in **-setup.exe**, and run it. Open PULSE from the Start menu. The installer supports Windows 10 and 11, installs for the current user, and downloads WebView2 automatically if it is missing (internet required in that case). No development tools are required. The installer is unsigned.
+
+## Development and release
+
+The Windows workflow publishes the installer when a maintainer pushes a version tag matching the app, such as `v2.0.0`. Pull requests and main builds keep their CI artifacts. Process enumeration runs at most once every three seconds, independently of the selected chart interval.
+
+### Build from source
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Install [Node.js 24](https://nodejs.org/), the current [stable Rust toolchain](https://rustup.rs/), and the [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/#windows), including Visual Studio C++ Build Tools and WebView2. From this repository:
 

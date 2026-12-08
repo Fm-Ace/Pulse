@@ -10,8 +10,8 @@ type Sample = Snapshot | null;
 type Props = { metric: Metric; sample: Sample; history: History; preferences: Preferences; setWindow: (window: Preferences['window']) => void };
 
 const percentAxis = (n: number) => `${Number(n.toFixed(1))}%`;
-const lavender = '#bc9afa';
-const teal = '#79cdc8';
+const lavender = '#bdacd5';
+const teal = '#a7adaa';
 
 function Facts({ items }: { items: [string, string][] }) {
   return <dl className="facts">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
@@ -102,7 +102,7 @@ export function Details({ metric, sample, history, preferences, setWindow }: Pro
       </Panel>
       <Panel title={metric === 'disk' ? 'Volume details' : 'At a glance'} icon={<Icon size={17} />}>
         <Facts items={facts} />
-        {metric === 'disk' && <Bar value={summary} color="#e3b77d" />}
+        {metric === 'disk' && <Bar value={summary} color="#bdacd5" />}
         {metric === 'gpu' && <p className="hint">Utilization shows the busiest reported GPU engine. It depends on driver and Windows counter support.</p>}
       </Panel>
     </div>

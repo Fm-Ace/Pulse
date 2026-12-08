@@ -19,6 +19,7 @@ type Rates = HashMap<String, (Option<f64>, Option<f64>)>;
 
 pub(super) struct Counters {
     query: Option<Query>,
+    failures: u8,
     adapters: Vec<Adapter>,
     last_refresh: Option<Instant>,
 }
@@ -56,20 +57,41 @@ impl Query {
         if unsafe { PdhOpenQueryW(PCWSTR::null(), 0, &mut handle) } != 0 {
             return None;
         }
-        let add = |path: PCWSTR| {
-            let mut counter = PDH_HCOUNTER::default();
-            // SAFETY: the query is open and path points into a static wide string.
-            (unsafe { PdhAddEnglishCounterW(handle, path, 0, &mut counter) } == 0)
-                .then_some(counter)
-        };
         Some(Self {
             handle,
-            engines: add(w!(r"\GPU Engine(*)\Utilization Percentage")),
-            dedicated: add(w!(r"\GPU Adapter Memory(*)\Dedicated Usage")),
-            shared: add(w!(r"\GPU Adapter Memory(*)\Shared Usage")),
-            reads: add(w!(r"\LogicalDisk(*)\Disk Read Bytes/sec")),
-            writes: add(w!(r"\LogicalDisk(*)\Disk Write Bytes/sec")),
+            engines: None,
+            dedicated: None,
+            shared: None,
+            reads: None,
+            writes: None,
         })
+    }
+
+    fn register_missing(&mut self) {
+        super::registration::register_missing(
+            [
+                (
+                    &mut self.engines,
+                    w!(r"\GPU Engine(*)\Utilization Percentage"),
+                ),
+                (
+                    &mut self.dedicated,
+                    w!(r"\GPU Adapter Memory(*)\Dedicated Usage"),
+                ),
+                (&mut self.shared, w!(r"\GPU Adapter Memory(*)\Shared Usage")),
+                (&mut self.reads, w!(r"\LogicalDisk(*)\Disk Read Bytes/sec")),
+                (
+                    &mut self.writes,
+                    w!(r"\LogicalDisk(*)\Disk Write Bytes/sec"),
+                ),
+            ],
+            |path| {
+                let mut counter = PDH_HCOUNTER::default();
+                // SAFETY: the query owns each new counter; path is a static wide string.
+                (unsafe { PdhAddEnglishCounterW(self.handle, path, 0, &mut counter) } == 0)
+                    .then_some(counter)
+            },
+        );
     }
 }
 
@@ -77,12 +99,20 @@ impl Counters {
     pub(super) fn new() -> Self {
         Self {
             query: None,
+            failures: 0,
             adapters: vec![],
             last_refresh: None,
         }
     }
 
     pub(super) fn sample(&mut self, continuous: bool, now: Instant) -> (Vec<Gpu>, Rates) {
+        // Newly registered rate counters need a successful baseline before reporting.
+        let previous = self.query.as_ref();
+        let warm = [
+            previous.is_some_and(|q| q.engines.is_some()),
+            previous.is_some_and(|q| q.reads.is_some()),
+            previous.is_some_and(|q| q.writes.is_some()),
+        ];
         if self
             .last_refresh
             .is_none_or(|last| now.duration_since(last) >= Duration::from_secs(30))
@@ -92,13 +122,27 @@ impl Counters {
             if self.query.is_none() {
                 self.query = Query::open();
             }
+            if let Some(query) = &mut self.query {
+                query.register_missing();
+            }
         }
 
         // SAFETY: the query stays alive for collection and all reads.
-        let query = self
+        let collected = self
             .query
             .as_ref()
-            .filter(|query| unsafe { PdhCollectQueryData(query.handle) } == 0);
+            .is_some_and(|q| unsafe { PdhCollectQueryData(q.handle) } == 0);
+        let continuous = continuous && self.failures == 0;
+        if collected {
+            self.failures = 0;
+        } else if self.query.is_some() {
+            self.failures += 1;
+            if self.failures >= 3 {
+                self.query = None;
+                self.failures = 0;
+            }
+        }
+        let query = self.query.as_ref().filter(|_| collected);
         let mut busiest = HashMap::<Luid, f64>::new();
         let mut dedicated = HashMap::new();
         let mut shared = HashMap::new();
@@ -109,7 +153,7 @@ impl Counters {
                 // WDDM reports one row per process/engine pair. Combine rows for
                 // the same hardware engine, then report the busiest engine.
                 let mut sums = HashMap::new();
-                for (name, value) in values(query.engines) {
+                for (name, value) in values(query.engines.filter(|_| warm[0])) {
                     if let Some((luid, physical, tail)) = parse_instance(&name)
                         && let Some(engine) = tail
                             .strip_prefix("eng_")
@@ -123,12 +167,12 @@ impl Counters {
                     *peak = peak.max(total.min(100.0));
                 }
 
-                for (name, value) in values(query.reads) {
+                for (name, value) in values(query.reads.filter(|_| warm[1])) {
                     if name != "_Total" {
                         rates.entry(name.to_ascii_uppercase()).or_default().0 = Some(value);
                     }
                 }
-                for (name, value) in values(query.writes) {
+                for (name, value) in values(query.writes.filter(|_| warm[2])) {
                     if name != "_Total" {
                         rates.entry(name.to_ascii_uppercase()).or_default().1 = Some(value);
                     }
