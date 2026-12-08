@@ -1,0 +1,32 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: rustup update stable
+      - run: npm ci
+      - run: npm test
+      - run: cargo fmt --all --check
+      - run: cargo test --locked -p pulse-monitor
+      - run: npm run tauri -- build --target x86_64-pc-windows-msvc --ci -- --locked
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pulse-windows-x64
+          path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
