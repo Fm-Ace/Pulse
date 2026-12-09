@@ -24,8 +24,8 @@ import type { useMonitor } from './use-monitor';
 import type { Page } from './app';
 import { Intro, Panel, WindowSelect, ceiling, rateSteps } from './ui';
 type MonitorState = ReturnType<typeof useMonitor>;
-const purple = '#b9a9d4';
-const aqua = '#aeb4b6';
+const green = '#72e6a2';
+const mint = '#a5f2c1';
 
 export function Overview({
   state,
@@ -89,10 +89,10 @@ export function Overview({
     },
   ] as const;
   const cpu: Series[] = [
-    { label: 'Utilization', color: purple, read: (p) => p.cpu },
+    { label: 'Utilization', color: green, read: (p) => p.cpu },
   ];
   const traffic: Series[] = [
-    { label: 'Download', color: aqua, read: (p) => p.traffic.down },
+    { label: 'Download', color: mint, read: (p) => p.traffic.down },
     { label: 'Upload', color: purple, read: (p) => p.traffic.up },
   ];
   const top = sample?.processes
