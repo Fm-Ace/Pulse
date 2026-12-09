@@ -41,7 +41,7 @@ export function App() {
     <a className="skip-link" href="#main-content">Skip to content</a>
     <aside className="sidebar">
       <button className="brand" aria-label="PULSE overview" onClick={() => setPage('overview')}>
-        <img src="/pulse.svg" alt="" width="42" height="42" /><span><b>PULSE</b><small>SYSTEM MONITOR</small></span>
+        <img src="/pulse.svg" alt="" width="42" height="42" /><span><b>Pulse</b><small>System monitor</small></span>
       </button>
       <nav aria-label="Main navigation">
         <div className="nav-group"><p>Monitoring</p>{nav(['overview', 'cpu', 'memory', 'gpu', 'disk', 'network', 'processes'])}</div>

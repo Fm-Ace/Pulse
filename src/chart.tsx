@@ -53,6 +53,7 @@ export function Chart({ history, series, seconds, ceiling = 100, format, empty }
           const first = group[0], last = group[group.length - 1];
           const path = group.map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
           return <g key={`${i}-${first.time}`}>
+            {series.length === 1 && <path d={`${path} L${last.x},${HEIGHT} L${first.x},${HEIGHT} Z`} fill={series[i].color} opacity=".08" />}
             <path d={path} fill="none" stroke={series[i].color} strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
             {(group.length === 1 || last.time === end) && <circle cx={last.x} cy={last.y} r="2.7" fill={series[i].color} />}
           </g>;

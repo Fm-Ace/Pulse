@@ -1,20 +1,21 @@
 :root {
   font-family: 'Inter Variable', system-ui, sans-serif;
-  color-scheme: dark;
-  color: #e7e3eb;
-  background: #0d0f12;
+  color-scheme: light;
+  color: #312c26;
+  background: #f6f2e9;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  --bg: #0d0f12;
-  --side: #111318;
-  --panel: #14161b;
-  --header: #191b21;
-  --border: #30323b;
-  --line: #272a32;
-  --ink: #e7e3eb;
-  --muted: #a7a5af;
-  --faint: #9695a2;
-  --accent: #b9a9d4;
+  --bg: #f6f2e9;
+  --side: #eee8dc;
+  --panel: #fffcf5;
+  --header: #f4eddf;
+  --border: #cfc4b4;
+  --line: #e2dacd;
+  --ink: #312c26;
+  --muted: #665e53;
+  --faint: #70685d;
+  --accent: #99462f;
+  --secondary: #536c63;
   --mono: 'Space Mono', Consolas, monospace;
 }
 * { box-sizing: border-box; }
@@ -25,7 +26,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .42; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-::selection { color: var(--ink); background: #483c60; }
+::selection { color: var(--ink); background: #efd4bf; }
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 10; padding: 8px 12px; color: var(--ink); background: var(--header); transform: translateY(-150%); }
 .skip-link:focus { transform: none; }
 .shell { display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: 100vh; }
@@ -54,10 +55,10 @@ button:disabled { cursor: default; opacity: .42; }
 .crumb b { color: var(--ink); font-weight: 400; }
 .live-badge { color: var(--muted); font: 11px var(--mono); white-space: nowrap; }
 .live-badge i { color: var(--accent); }
-.live-badge[data-status='live'] i { color: #94ae94; }
-.live-badge[data-status='lost'] i { color: #c68988; }
+.live-badge[data-status='live'] i { color: #567255; }
+.live-badge[data-status='lost'] i { color: #963f32; }
 .icon-button { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); color: var(--ink); }
-.icon-button:hover:not(:disabled) { background: #24252e; }
+.icon-button:hover:not(:disabled) { background: #f1e4d3; }
 .content { max-width: 1550px; margin: auto; padding: 24px 28px 18px; scroll-margin-top: 50px; animation: appear .16s ease-out both; }
 @keyframes appear { from { opacity: .72; } to { opacity: 1; } }
 .intro { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
@@ -69,9 +70,23 @@ h1 { font: italic 470 clamp(38px, 4.1vw, 61px)/1 'Newsreader Variable', Georgia,
 .uptime b { color: var(--ink); margin-top: 4px; }
 .uptime small { color: var(--muted); }
 .text-button { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border: 0; border-radius: 3px; padding: 4px; background: transparent; color: var(--accent); font-size: 12px; }
-.text-button:hover { background: #272432; color: var(--ink); }
+.text-button:hover { background: #f1e4d3; color: var(--ink); }
 .footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--faint); font: 11px var(--mono); }
 .footer > span:first-child { display: flex; align-items: center; gap: 6px; }
 .footer svg { color: var(--accent); }
 .notice { padding: 10px 12px; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 4px; color: var(--ink); background: var(--panel); font-size: 12px; }
 [data-motion='false'] *, [data-motion='false'] *::before { animation: none !important; transition: none !important; }
+.brand b { font: italic 560 31px/.95 'Newsreader Variable', Georgia, serif; letter-spacing: -.055em; }
+.brand small { font: 11px/1.3 'Inter Variable', sans-serif; }
+.brand img { width: 40px; height: 40px; }
+.sidebar { padding-top: 24px; }
+.nav-button { border-radius: 10px; min-height: 37px; }
+.nav-button.selected { background: var(--panel); border-color: var(--line); box-shadow: 0 2px 6px #58391f0d; }
+.nav-button.selected::before { display: none; }
+.topbar { background: var(--bg); }
+.live-badge { border-radius: 20px; padding: 5px 10px; background: var(--panel); border: 1px solid var(--line); }
+.icon-button, .device-icon { border-radius: 10px; }
+.content { animation: settle .24s ease-out both; }
+@keyframes settle { from { opacity: .7; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+button { transition: background-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+button:active:not(:disabled) { transform: translateY(1px); }

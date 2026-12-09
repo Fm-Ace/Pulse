@@ -24,8 +24,8 @@ import type { useMonitor } from './use-monitor';
 import type { Page } from './app';
 import { Intro, Panel, WindowSelect, ceiling, rateSteps } from './ui';
 type MonitorState = ReturnType<typeof useMonitor>;
-const purple = '#b9a9d4';
-const aqua = '#aeb4b6';
+const purple = 'var(--accent)';
+const aqua = 'var(--secondary)';
 
 export function Overview({
   state,
@@ -116,10 +116,23 @@ export function Overview({
           </div>
         }
       />
+        <section className="index-panel" aria-labelledby="resources-title">
+          <h2 className="section-id" id="resources-title">Resources</h2>
+          <div className="resource-strip">{cards.map(({ id, title, value, line }) => (
+            <button key={id} onClick={() => change(id)} className="index-row">
+              <span>
+                <b>{title}</b>
+                <em title={line}>{line}</em>
+              </span>
+              <strong>{percent(value)}</strong>
+              <ArrowUpRight size={14} />
+            </button>
+          ))}</div>
+        </section>
       <div className="instrument-grid">
         <Panel
           className="cpu-panel"
-          title="Processor trace"
+          title="Processor activity"
           subtitle={sample?.system.cpuName ?? 'Total processor utilization'}
           trace
           action={<WindowSelect value={seconds} onChange={setWindow} />}
@@ -138,21 +151,7 @@ export function Overview({
             format={(n) => `${Number(n.toFixed(1))}%`}
           />
         </Panel>
-        <section className="index-panel" aria-labelledby="resources-title">
-          <h2 className="section-id" id="resources-title">Resources</h2>
-          {cards.map(({ id, title, value, line }) => (
-            <button key={id} onClick={() => change(id)} className="index-row">
-              <span>
-                <b>{title}</b>
-                <em title={line}>{line}</em>
-              </span>
-              <strong>{percent(value)}</strong>
-              <ArrowUpRight size={14} />
-            </button>
-          ))}
-        </section>
-      </div>
-      <div className="lower-grid">
+
         <Panel
           className="memory-panel"
           title="Memory allocation"
@@ -197,6 +196,8 @@ export function Overview({
             </div>
           </div>
         </Panel>
+      </div>
+      <div className="lower-grid">
         <Panel
           title="Network activity"
           subtitle="Throughput across interfaces"
