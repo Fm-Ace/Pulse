@@ -26,7 +26,23 @@ export function chartSegments(history: History, read: Series['read'], end: numbe
   return groups;
 }
 
-export function Chart({ history, series, seconds, ceiling = 100, format, empty }: {
+export function chartRange(values: number[], autoScale: boolean, fixedCeiling = 100): { floor: number; ceiling: number } {
+  if (!autoScale || values.length < 2) return { floor: 0, ceiling: fixedCeiling };
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const padding = Math.max((high - low) * 0.22, 0.75);
+  let floor = Math.max(0, low - padding);
+  let ceiling = Math.min(100, high + padding);
+  if (ceiling - floor < 2) {
+    const middle = (floor + ceiling) / 2;
+    floor = Math.max(0, middle - 1);
+    ceiling = Math.min(100, floor + 2);
+    if (ceiling - floor < 2) floor = Math.max(0, ceiling - 2);
+  }
+  return { floor, ceiling };
+}
+
+export function Chart({ history, series, seconds, ceiling = 100, format, empty, autoScale = false }: {
   history: History; series: Series[]; seconds: number; ceiling?: number;
   format: (value: number) => string; empty?: string; autoScale?: boolean;
 }) {
@@ -36,20 +52,7 @@ export function Chart({ history, series, seconds, ceiling = 100, format, empty }
   const visible = history.filter((point) => point.time >= end - span);
   const values = visible.flatMap((point) => series.map((item) => item.read(point)))
     .filter((value): value is number => value != null && Number.isFinite(value));
-  let floor = 0;
-  let top = ceiling;
-  if (autoScale && values.length > 1) {
-    const low = Math.min(...values);
-    const high = Math.max(...values);
-    const padding = Math.max((high - low) * 0.22, 0.75);
-    floor = Math.max(0, low - padding);
-    top = Math.min(100, high + padding);
-    if (top - floor < 2) {
-      const middle = (top + floor) / 2;
-      floor = Math.max(0, middle - 1);
-      top = Math.min(100, middle + 1);
-    }
-  }
+  const { floor, ceiling: top } = chartRange(values, autoScale, ceiling);
   const groups = series.map((s) => chartSegments(history, s.read, end, span, top, floor));
   const present = groups.some((set) => set.length);
   const nearest = hover == null ? undefined : history.filter((p) => p.time >= end - span)
