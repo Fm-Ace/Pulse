@@ -2,7 +2,7 @@
 
 PULSE is a local Windows system monitor for CPU, memory, graphics, storage, network activity, and running processes. It combines live readings and recent history in a compact workspace. It uses Rust, React, TypeScript, and Tauri 2.
 
-See the [v1.1.0 release notes](RELEASE_NOTES.md).
+See the [v1.2.0 release notes](RELEASE_NOTES.md).
 
 ## Install PULSE on Windows
 
@@ -10,7 +10,7 @@ Open [GitHub Releases](https://github.com/Fm-Ace/Pulse/releases/latest), downloa
 
 ## Development and release
 
-The Windows workflow publishes the installer when a maintainer pushes a version tag matching the app, such as `v1.1.0`. Pull requests and main builds keep their CI artifacts. Process enumeration runs at most once every three seconds, independently of the selected chart interval.
+The Windows workflow publishes the installer when a maintainer pushes a version tag matching the app, such as `v1.2.0`. Pull requests and main builds keep their CI artifacts. Process enumeration runs at most once every three seconds, independently of the selected chart interval.
 
 ### Build from source
 
