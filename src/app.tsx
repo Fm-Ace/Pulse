@@ -52,7 +52,10 @@ export function App() {
     </aside>
     <div className="workspace">
       <header className="topbar">
-        <div className="crumb"><span>PULSE</span><ChevronRight size={13} /><b>{tabs[page].label}</b></div>
+        <div className="topbar-left">
+          <span className="dots topbar-dots" aria-hidden="true"><i /><i /><i /></span>
+          <div className="crumb"><span>PULSE</span><ChevronRight size={13} /><b>{tabs[page].label}</b></div>
+        </div>
         <div className="top-actions"><span className="live-badge" data-status={status} role="status"><i />{statusLabel}</span>
           <button className="icon-button" title={paused ? 'Resume monitoring' : 'Pause monitoring'} aria-label={paused ? 'Resume monitoring' : 'Pause monitoring'}
             onClick={() => state.setPaused(!paused)}>{paused ? <Play size={15} /> : <Pause size={15} />}</button></div>
