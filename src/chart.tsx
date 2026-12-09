@@ -7,7 +7,7 @@ export type Series = { label: string; color: string; read: (point: HistoryPoint)
 const WIDTH = 640;
 const HEIGHT = 164;
 
-export function chartSegments(history: History, read: Series['read'], end: number, span: number, ceiling: number): Point[][] {
+export function chartSegments(history: History, read: Series['read'], end: number, span: number, ceiling: number, floor = 0): Point[][] {
   const groups: Point[][] = [];
   let group: Point[] = [];
   let previousInterval = 0;
@@ -19,7 +19,8 @@ export function chartSegments(history: History, read: Series['read'], end: numbe
     if (value == null || !Number.isFinite(value)) { flush(); continue; }
     if (group.length && point.time - group[group.length - 1].time > Math.max(previousInterval, point.interval) * 1.8) flush();
     previousInterval = point.interval;
-    group.push({ time: point.time, value, x: ((point.time - start) / span) * (WIDTH - 3), y: HEIGHT - 2 - Math.min(1, value / ceiling) * (HEIGHT - 6) });
+    const normalized = Math.min(1, Math.max(0, (value - floor) / Math.max(0.001, ceiling - floor)));
+    group.push({ time: point.time, value, x: ((point.time - start) / span) * (WIDTH - 3), y: HEIGHT - 2 - normalized * (HEIGHT - 6) });
   }
   flush();
   return groups;
@@ -27,12 +28,29 @@ export function chartSegments(history: History, read: Series['read'], end: numbe
 
 export function Chart({ history, series, seconds, ceiling = 100, format, empty }: {
   history: History; series: Series[]; seconds: number; ceiling?: number;
-  format: (value: number) => string; empty?: string;
+  format: (value: number) => string; empty?: string; autoScale?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const end = history.at(-1)?.time ?? 0;
   const span = seconds * 1000;
-  const groups = series.map((s) => chartSegments(history, s.read, end, span, ceiling));
+  const visible = history.filter((point) => point.time >= end - span);
+  const values = visible.flatMap((point) => series.map((item) => item.read(point)))
+    .filter((value): value is number => value != null && Number.isFinite(value));
+  let floor = 0;
+  let top = ceiling;
+  if (autoScale && values.length > 1) {
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const padding = Math.max((high - low) * 0.22, 0.75);
+    floor = Math.max(0, low - padding);
+    top = Math.min(100, high + padding);
+    if (top - floor < 2) {
+      const middle = (top + floor) / 2;
+      floor = Math.max(0, middle - 1);
+      top = Math.min(100, middle + 1);
+    }
+  }
+  const groups = series.map((s) => chartSegments(history, s.read, end, span, top, floor));
   const present = groups.some((set) => set.length);
   const nearest = hover == null ? undefined : history.filter((p) => p.time >= end - span)
     .reduce<HistoryPoint | undefined>((best, point) => !best || Math.abs(point.time - hover) < Math.abs(best.time - hover) ? point : best, undefined);
@@ -45,7 +63,7 @@ export function Chart({ history, series, seconds, ceiling = 100, format, empty }
   }
 
   return <div className="chart">
-    <div className="axis-y">{[1, .75, .5, .25, 0].map((level) => <span key={level}>{format(ceiling * level)}</span>)}</div>
+    <div className="axis-y">{[1, .75, .5, .25, 0].map((level) => <span key={level}>{format(floor + (top - floor) * level)}</span>)}</div>
     <div className="plot" onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
       <div className="plot-lines" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <i key={i} />)}</div>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={`${series.map((s) => s.label).join(' and ')} history over ${period(seconds)}`}>
