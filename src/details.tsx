@@ -1,5 +1,5 @@
 import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
-import { Activity, ArrowDown, ArrowUp, ChevronLeft, ChevronRight, CircuitBoard, Clock3, Cpu, Gauge, HardDrive, ListTree, MemoryStick,
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, CircuitBoard, Clock3, Cpu, Gauge, HardDrive, ListTree, MemoryStick,
   Monitor, Network, Search, Settings2, SlidersHorizontal } from 'lucide-react';
 import { Bar, Intro, Panel, WindowSelect, ceiling, rateSteps } from './ui';
 import { Chart, type Series } from './chart';
@@ -10,8 +10,8 @@ type Sample = Snapshot | null;
 type Props = { metric: Metric; sample: Sample; history: History; preferences: Preferences; setWindow: (window: Preferences['window']) => void };
 
 const percentAxis = (n: number) => `${Number(n.toFixed(1))}%`;
-const lavender = '#bdacd5';
-const teal = '#a7adaa';
+const lavender = '#b9a9d4';
+const teal = '#aeb4b6';
 
 function Facts({ items }: { items: [string, string][] }) {
   return <dl className="facts">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
@@ -89,7 +89,7 @@ export function Details({ metric, sample, history, preferences, setWindow }: Pro
     <Intro eyebrow="PERFORMANCE" title={title} subtitle={subtitle}
       action={options.length > 0 && <Select label={`Select ${title.toLowerCase()} device`} options={options} value={selected} onChange={setSelection} />} />
     <div className="detail-grid">
-      <Panel className="detail-chart" title={graphTitle} subtitle={graphSub} icon={<Activity size={17} />}
+      <Panel className="detail-chart" title={graphTitle} subtitle={graphSub} trace
         action={<WindowSelect value={seconds} onChange={setWindow} />}>
         <div className="reading">
           {!isRate && <strong>{percent(summary)}</strong>}
@@ -102,7 +102,7 @@ export function Details({ metric, sample, history, preferences, setWindow }: Pro
       </Panel>
       <Panel title={metric === 'disk' ? 'Volume details' : 'At a glance'} icon={<Icon size={17} />}>
         <Facts items={facts} />
-        {metric === 'disk' && <Bar value={summary} color="#bdacd5" />}
+        {metric === 'disk' && <Bar value={summary} color="#b9a9d4" />}
         {metric === 'gpu' && <p className="hint">Utilization shows the busiest reported GPU engine. It depends on driver and Windows counter support.</p>}
       </Panel>
     </div>
@@ -138,10 +138,10 @@ export function ProcessTable({ items }: { items: Process[] | undefined }) {
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(index, pages - 1);
 
-  return <Panel title="Running processes" subtitle="CPU usage is relative to the whole system" icon={<ListTree size={17} />}
+  return <Panel className="process-panel" title="Running processes" subtitle="CPU usage is relative to the whole system" icon={<ListTree size={17} />}
     action={<label className="search"><Search size={15} /><input aria-label="Search processes" placeholder="Filter by name or PID"
       value={search} onChange={(event) => { setSearch(event.target.value); setIndex(0); }} /></label>}>
-    <div className="table-wrap"><table>
+    <div className="table-wrap"><table aria-label="Running processes">
       <thead><tr>{sortColumns.map(({ field, label }) => <th key={field} scope="col" aria-sort={sort.field === field ? (sort.asc ? 'ascending' : 'descending') : undefined}>
         <button onClick={() => { setSort({ field, asc: sort.field === field ? !sort.asc : field === 'name' || field === 'pid' }); setIndex(0); }}>
           {label}{sort.field === field && (sort.asc ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}</button>
@@ -160,7 +160,7 @@ export function ProcessTable({ items }: { items: Process[] | undefined }) {
 
 export function SystemView({ sample }: { sample: Sample }) {
   return <>
-    <Intro eyebrow="PREFERENCES" title="System info" subtitle="Hardware and operating system details from the local collector." />
+    <Intro eyebrow="LOCAL SYSTEM" title="System info" subtitle="Hardware and operating system details from the local collector." />
     <div className="info-grid">
       <Panel title="Operating system" icon={<Monitor size={17} />}>
         <Facts items={[[ 'System', sample?.system.os ?? '—' ], ['Architecture', sample?.system.arch ?? '—'], ['Uptime', sample ? uptime(sample.system.uptime) : '—']]} />
