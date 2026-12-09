@@ -10,8 +10,8 @@ type Sample = Snapshot | null;
 type Props = { metric: Metric; sample: Sample; history: History; preferences: Preferences; setWindow: (window: Preferences['window']) => void };
 
 const percentAxis = (n: number) => `${Number(n.toFixed(1))}%`;
-const lavender = '#b9a9d4';
-const teal = '#aeb4b6';
+const green = '#72e6a2';
+const mint = '#a5f2c1';
 
 function Facts({ items }: { items: [string, string][] }) {
   return <dl className="facts">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
@@ -43,7 +43,7 @@ export function Details({ metric, sample, history, preferences, setWindow }: Pro
   if (metric === 'cpu') {
     summary = sample?.cpu.percent ?? null;
     graphSub = sample?.system.cpuName ?? 'Whole system';
-    series = [{ label: 'Processor', color: lavender, read: (p) => p.cpu }];
+    series = [{ label: 'Processor', color: green, read: (p) => p.cpu }];
     facts = [
       ['Processor', sample?.system.cpuName ?? '—'], ['Physical cores', sample?.system.physicalCores?.toString() ?? '—'],
       ['Logical processors', sample?.system.logicalCores.toString() ?? '—'],
@@ -53,7 +53,7 @@ export function Details({ metric, sample, history, preferences, setWindow }: Pro
     summary = mem ? share(usage(mem.available, mem.total), mem.total) : null;
     graphTitle = 'Memory usage';
     graphSub = 'Physical RAM in use';
-    series = [{ label: 'Memory in use', color: lavender, read: (p) => p.memory }];
+    series = [{ label: 'Memory in use', color: green, read: (p) => p.memory }];
     facts = [['Installed capacity', bytes(mem?.total)], ['In use', bytes(mem ? usage(mem.available, mem.total) : null)],
       ['Available', bytes(mem?.available)], ['Swap used', bytes(mem?.swapUsed)], ['Swap capacity', bytes(mem?.swapTotal)]];
   } else if (metric === 'gpu') {
@@ -62,7 +62,7 @@ export function Details({ metric, sample, history, preferences, setWindow }: Pro
     graphTitle = 'Graphics activity';
     graphSub = adapter?.name ?? 'No graphics adapter readings';
     chartEmpty = sample ? 'GPU utilization is unavailable on this machine' : undefined;
-    series = [{ label: 'Busiest GPU engine', color: lavender, read: (p) => p.gpu[selected] }];
+    series = [{ label: 'Busiest GPU engine', color: green, read: (p) => p.gpu[selected] }];
     facts = [['Adapter', adapter?.name ?? '—'], ['Dedicated memory in use', bytes(adapter?.dedicatedUsed)],
       ['Dedicated memory capacity', bytes(adapter?.dedicatedTotal)], ['Shared memory in use', bytes(adapter?.sharedUsed)]];
   } else if (metric === 'disk') {
@@ -71,7 +71,7 @@ export function Details({ metric, sample, history, preferences, setWindow }: Pro
     graphSub = disk ? `Volume ${disk.mount}` : 'No mounted volume';
     chartEmpty = sample ? 'Waiting for supported disk throughput readings' : undefined;
     isRate = true;
-    series = [{ label: 'Read', color: teal, read: (p) => p.volumes[selected]?.down }, { label: 'Write', color: lavender, read: (p) => p.volumes[selected]?.up }];
+    series = [{ label: 'Read', color: mint, read: (p) => p.volumes[selected]?.down }, { label: 'Write', color: green, read: (p) => p.volumes[selected]?.up }];
     summary = disk ? share(usage(disk.available, disk.total), disk.total) : null;
     facts = [['Volume', disk?.mount ?? '—'], ['File system', disk?.filesystem || '—'], ['Capacity', bytes(disk?.total)],
       ['Available', bytes(disk?.available)], ['In use', percent(summary)], ['Read rate', rate(disk?.readRate)], ['Write rate', rate(disk?.writeRate)]];
@@ -80,7 +80,7 @@ export function Details({ metric, sample, history, preferences, setWindow }: Pro
     graphTitle = 'Network throughput';
     graphSub = nic?.name ?? 'No network interface readings';
     isRate = true;
-    series = [{ label: 'Receive', color: teal, read: (p) => p.networks[selected]?.down }, { label: 'Send', color: lavender, read: (p) => p.networks[selected]?.up }];
+    series = [{ label: 'Receive', color: mint, read: (p) => p.networks[selected]?.down }, { label: 'Send', color: green, read: (p) => p.networks[selected]?.up }];
     facts = [['Interface', nic?.name ?? '—'], ['Receive rate', rate(nic?.receiveRate)], ['Send rate', rate(nic?.transmitRate)],
       ['Bytes received', bytes(nic?.received)], ['Bytes sent', bytes(nic?.transmitted)]];
   }
@@ -98,11 +98,11 @@ export function Details({ metric, sample, history, preferences, setWindow }: Pro
         </div>
         <Chart history={history} seconds={seconds} series={series}
           ceiling={isRate ? ceiling(history, seconds, series, rateSteps) : 100}
-          format={isRate ? rate : percentAxis} empty={chartEmpty} />
+          format={isRate ? rate : percentAxis} empty={chartEmpty} autoScale={metric === 'memory'} />
       </Panel>
       <Panel title={metric === 'disk' ? 'Volume details' : 'At a glance'} icon={<Icon size={17} />}>
         <Facts items={facts} />
-        {metric === 'disk' && <Bar value={summary} color="#b9a9d4" />}
+        {metric === 'disk' && <Bar value={summary} color="#72e6a2" />}
         {metric === 'gpu' && <p className="hint">Utilization shows the busiest reported GPU engine. It depends on driver and Windows counter support.</p>}
       </Panel>
     </div>
