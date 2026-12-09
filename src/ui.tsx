@@ -3,13 +3,14 @@ import { Clock3 } from 'lucide-react';
 import type { Series } from './chart';
 import { period, windows, type History, type Preferences } from './metrics';
 
-const purple = '#bc9afa';
+const purple = '#b9a9d4';
 
-export function Panel({ title, subtitle, icon, action, children, className = '' }: {
-  title: string; subtitle?: string; icon: ReactNode; action?: ReactNode; children: ReactNode; className?: string;
+export function Panel({ title, subtitle, icon, trace, action, children, className = '' }: {
+  title: string; subtitle?: string; icon?: ReactNode; trace?: boolean; action?: ReactNode; children: ReactNode; className?: string;
 }) {
-  return <section className={`panel ${className}`}>
-    <div className="panel-head"><div className="panel-heading"><span className="panel-icon">{icon}</span>
+  return <section className={`panel ${trace ? 'trace-panel' : ''} ${className}`}>
+    <div className="panel-head"><div className="panel-heading">{trace ? <span className="dots" aria-hidden="true"><i /><i /><i /></span> :
+      icon && <span className="panel-icon" aria-hidden="true">{icon}</span>}
       <div><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div></div>{action}</div>
     {children}
   </section>;
@@ -33,7 +34,7 @@ export function ceiling(history: History, seconds: number, series: Series[], ste
 export const rateSteps = [4 * 1024, 16 * 1024, 64 * 1024, 256 * 1024, 1024 ** 2, 4 * 1024 ** 2, 16 * 1024 ** 2, 64 * 1024 ** 2];
 
 export function Intro({ eyebrow, title, subtitle, action }: { eyebrow: string; title: string; subtitle: string; action?: ReactNode }) {
-  return <div className="intro"><div><p className="eyebrow"><span />{eyebrow}</p><h1>{title}</h1><p className="intro-sub">{subtitle}</p></div>{action}</div>;
+  return <div className="intro"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="intro-sub">{subtitle}</p></div>{action}</div>;
 }
 
 export function Bar({ value, color = purple }: { value: number | null; color?: string }) {

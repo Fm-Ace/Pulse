@@ -1,7 +1,6 @@
 import {
   ArrowDown,
   ArrowDownLeft,
-  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
   AudioLines,
@@ -25,8 +24,8 @@ import type { useMonitor } from './use-monitor';
 import type { Page } from './app';
 import { Intro, Panel, WindowSelect, ceiling, rateSteps } from './ui';
 type MonitorState = ReturnType<typeof useMonitor>;
-const purple = '#bdacd5';
-const aqua = '#a7adaa';
+const purple = '#b9a9d4';
+const aqua = '#aeb4b6';
 
 export function Overview({
   state,
@@ -104,48 +103,25 @@ export function Overview({
   return (
     <>
       <Intro
-        eyebrow="INSTRUMENT PANEL   /   001"
+        eyebrow="LOCAL SYSTEM"
         title="System overview"
         subtitle="Resource utilization and activity on this machine."
         action={
-          <div className="hero-stamp">
-            <img alt="" src="/field.svg" />
-            <div className="uptime">
-              <Clock3 size={15} />
-              <div>
-                <small>SYSTEM UPTIME</small>
-                <b>{sample ? uptime(sample.system.uptime) : '—'}</b>
-              </div>
+          <div className="uptime">
+            <Clock3 size={15} />
+            <div>
+              <small>SYSTEM UPTIME</small>
+              <b>{sample ? uptime(sample.system.uptime) || '<1m' : '—'}</b>
             </div>
           </div>
         }
       />
       <div className="instrument-grid">
-        <section className="index-panel">
-          <p className="section-id">01 / RESOURCE INDEX</p>
-          {cards.map(({ id, title, value, line }, i) => (
-            <button key={id} onClick={() => change(id)} className="index-row">
-              <small>0{i + 1}</small>
-              <span>
-                <b>{title}</b>
-                <em title={line}>{line}</em>
-              </span>
-              <strong>{percent(value)}</strong>
-              <ArrowUpRight size={14} />
-            </button>
-          ))}
-        </section>
         <Panel
           className="cpu-panel"
           title="Processor trace"
           subtitle={sample?.system.cpuName ?? 'Total processor utilization'}
-          icon={
-            <span className="dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-          }
+          trace
           action={<WindowSelect value={seconds} onChange={setWindow} />}
         >
           <div className="reading">
@@ -162,6 +138,19 @@ export function Overview({
             format={(n) => `${Number(n.toFixed(1))}%`}
           />
         </Panel>
+        <section className="index-panel" aria-labelledby="resources-title">
+          <h2 className="section-id" id="resources-title">Resources</h2>
+          {cards.map(({ id, title, value, line }) => (
+            <button key={id} onClick={() => change(id)} className="index-row">
+              <span>
+                <b>{title}</b>
+                <em title={line}>{line}</em>
+              </span>
+              <strong>{percent(value)}</strong>
+              <ArrowUpRight size={14} />
+            </button>
+          ))}
+        </section>
       </div>
       <div className="lower-grid">
         <Panel
@@ -211,7 +200,7 @@ export function Overview({
         <Panel
           title="Network activity"
           subtitle="Throughput across interfaces"
-          icon={<ArrowLeftRight size={17} />}
+          trace
           action={
             <button className="text-button" onClick={() => change('network')}>
               Details <ArrowRight size={13} />

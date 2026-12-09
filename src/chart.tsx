@@ -60,7 +60,7 @@ export function Chart({ history, series, seconds, ceiling = 100, format, empty }
         {hoverX != null && present && <line x1={hoverX} x2={hoverX} y1="0" y2={HEIGHT} stroke="currentColor" strokeOpacity=".4" strokeDasharray="4 4" />}
       </svg>
       {!present && <div className="chart-empty"><Activity size={17} />{empty ?? 'Waiting for the first readings'}</div>}
-      {hovered && present && <div className="chart-tip" style={{ left: `${Math.max(3, Math.min(66, (hoverX ?? 0) / WIDTH * 100))}%` }}>
+      {hovered && present && <div className="chart-tip">
         {series.map((s) => { const value = s.read(hovered); return <span key={s.label}>{s.label}<b>{value == null ? '—' : format(value)}</b></span>; })}
       </div>}
     </div>
