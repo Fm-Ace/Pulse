@@ -1,12 +1,8 @@
 # PULSE
 
-PULSE is a lightweight Windows system monitor built with Rust, React, TypeScript, and Tauri 2. It brings live readings, recent history, and a searchable process list into a single graphite workspace.
+PULSE is a curious vibe-coded experiment that's a lightweight Windows system monitor built with Rust, React, TypeScript, and Tauri 2. It brings live readings, recent history, and a searchable process list into a single graphite workspace.
 
 > PULSE is a curious vibe-coded experiment to see what Rust could do, simply for fun.
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:21d1069ee5af2cecbf18e4549717d10b78a2d38e39f530d14541a4cd5da31d34 -->
 
 ## Install PULSE on Windows
 
@@ -14,19 +10,12 @@ Open [GitHub Releases](https://github.com/Fm-Ace/Pulse/releases/latest), downloa
 
 ## Development and release
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:2b793339cb5d2cead8b71b8116e403f0799e5d4f0d41be22f02d86c5c77d42db -->
-
 The Windows workflow publishes the installer when a maintainer pushes a version tag matching the app, such as `v1.0.0`. Pull requests and main builds keep their CI artifacts. Process enumeration runs at most once every three seconds, independently of the selected chart interval.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ### Build from source
 
 
 
-<!-- /coderabbit-ai-generated:v1 -->
 
 Install [Node.js 24](https://nodejs.org/), the current [stable Rust toolchain](https://rustup.rs/), and the [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/#windows), including Visual Studio C++ Build Tools and WebView2. From this repository:
 
