@@ -3,14 +3,13 @@ import { Clock3 } from 'lucide-react';
 import type { Series } from './chart';
 import { period, windows, type History, type Preferences } from './metrics';
 
-const purple = '#b9a9d4';
+const purple = 'var(--accent)';
 
 export function Panel({ title, subtitle, icon, trace, action, children, className = '' }: {
   title: string; subtitle?: string; icon?: ReactNode; trace?: boolean; action?: ReactNode; children: ReactNode; className?: string;
 }) {
   return <section className={`panel ${trace ? 'trace-panel' : ''} ${className}`}>
-    <div className="panel-head"><div className="panel-heading">{trace ? <span className="dots" aria-hidden="true"><i /><i /><i /></span> :
-      icon && <span className="panel-icon" aria-hidden="true">{icon}</span>}
+    <div className="panel-head"><div className="panel-heading">{icon && <span className="panel-icon" aria-hidden="true">{icon}</span>}
       <div><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div></div>{action}</div>
     {children}
   </section>;

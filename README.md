@@ -2,7 +2,7 @@
 
 PULSE is a local Windows system monitor for CPU, memory, graphics, storage, network activity, and running processes. It combines live readings and recent history in a compact workspace. It uses Rust, React, TypeScript, and Tauri 2.
 
-See the [v1.1.0 release notes](RELEASE_NOTES.md).
+See the [v1.2.0 release notes](RELEASE_NOTES.md).
 
 ## Install PULSE on Windows
 

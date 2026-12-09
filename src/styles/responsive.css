@@ -13,13 +13,13 @@
 }
 @media (max-width: 860px) {
   .lower-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-  .lower-grid .panel:last-child { grid-column: 1 / -1; }
+
   .detail-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
   .shell { grid-template-columns: 52px minmax(0, 1fr); }
   .instrument-grid, .info-grid, .lower-grid, .settings-list { grid-template-columns: minmax(0, 1fr); }
-  .lower-grid .panel:last-child { grid-column: auto; }
+  .resource-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topbar, .content { padding-inline: 13px; }
   .intro, .panel-head { flex-wrap: wrap; }
   .intro .field-select { max-width: 100%; }
