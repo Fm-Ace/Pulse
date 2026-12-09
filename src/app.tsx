@@ -42,7 +42,7 @@ export function App() {
   return <div className="shell" data-motion={preferences.motion}>
     <aside className="sidebar">
       <button className="brand" aria-label="PULSE overview" onClick={() => setPage('overview')}>
-        <img src="/pulse.svg" alt="" width="42" height="42" /><span><b>PULSE</b><small>INSTRUMENTS / 02</small></span>
+        <img src="/pulse.svg" alt="" width="42" height="42" /><span><b>PULSE</b><small>SYSTEM MONITOR</small></span>
       </button>
       <nav aria-label="Main navigation">
         <div className="nav-group"><p>01 / MONITOR</p>{nav(['overview', 'cpu', 'memory', 'gpu', 'disk', 'network', 'processes'])}</div>
@@ -66,7 +66,7 @@ export function App() {
           page === 'system' ? <SystemView sample={sample} /> :
           page === 'settings' ? <SettingsView value={preferences} change={setPreferences} /> :
           <Details metric={page} sample={sample} history={state.history} preferences={preferences} setWindow={setWindow} />}
-        <footer className="footer"><span><Activity size={13} /> PULSE <span>·</span> v2.0.0</span>
+        <footer className="footer"><span><Activity size={13} /> PULSE <span>·</span> v1.0.0</span>
           <span>{sample && <>Last sample {new Date(sample.timestamp).toLocaleTimeString([], { hour12: false })}</>}</span></footer>
       </main>
     </div>

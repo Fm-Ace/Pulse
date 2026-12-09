@@ -14,7 +14,13 @@ Open [GitHub Releases](https://github.com/Fm-Ace/Pulse/releases/latest), downloa
 
 ## Development and release
 
-The Windows workflow publishes the installer when a maintainer pushes a version tag matching the app, such as `v2.0.0`. Pull requests and main builds keep their CI artifacts. Process enumeration runs at most once every three seconds, independently of the selected chart interval.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2b793339cb5d2cead8b71b8116e403f0799e5d4f0d41be22f02d86c5c77d42db -->
+
+The Windows workflow publishes the installer when a maintainer pushes a version tag matching the app, such as `v1.0.0`. Pull requests and main builds keep their CI artifacts. Process enumeration runs at most once every three seconds, independently of the selected chart interval.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Build from source
 
