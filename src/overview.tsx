@@ -93,7 +93,7 @@ export function Overview({
   ];
   const traffic: Series[] = [
     { label: 'Download', color: mint, read: (p) => p.traffic.down },
-    { label: 'Upload', color: purple, read: (p) => p.traffic.up },
+    { label: 'Upload', color: green, read: (p) => p.traffic.up },
   ];
   const top = sample?.processes
     .slice()
